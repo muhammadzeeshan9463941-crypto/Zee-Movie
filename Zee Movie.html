@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <title>Mega Movie Database</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0f0f0f; color: #fff; margin: 0; padding: 20px; }
+        .container { max-width: 800px; margin: auto; background: #1a1a1a; padding: 30px; border-radius: 15px; border: 1px solid #333; }
+        
+        /* Search Box Styles */
+        .search-section { margin-bottom: 25px; display: flex; gap: 10px; justify-content: center; }
+        input[type="number"], input[type="text"] { padding: 12px; border-radius: 5px; border: 1px solid #444; background: #252525; color: #fff; width: 60%; }
+        .search-btn { background: #ffc107; color: #000; border: none; padding: 10px 20px; font-weight: bold; cursor: pointer; border-radius: 5px; }
+
+        .movie-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .movie-card { background: #262626; padding: 15px; border-radius: 8px; border-top: 4px solid #e50914; transition: 0.3s; }
+        .movie-card:hover { transform: translateY(-5px); background: #333; }
+        
+        .controls { display: flex; justify-content: space-between; align-items: center; margin-top: 30px; border-top: 1px solid #333; padding-top: 20px; }
+        button { padding: 10px 25px; cursor: pointer; background: #e50914; color: white; border: none; border-radius: 5px; font-weight: bold; }
+        button:disabled { background: #444; opacity: 0.5; }
+        .status { color: #888; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🎬 CinemaDB <span style="font-size: 0.4em; color: #888;">(5M+ Records)</span></h1>
+
+    <div class="search-section">
+        <input type="number" id="searchInput" placeholder="Movie ID se search karein (e.g. 456789)...">
+        <button class="search-btn" onclick="searchMovie()">Search</button>
+    </div>
+    
+    <div id="movie-list" class="movie-grid">
+        </div>
+
+    <div class="controls">
+        <button id="prevBtn" onclick="changePage(-1)">Pichla</button>
+        <div class="status">Page <span id="currentPageText">1</span> of 500,000</div>
+        <button id="nextBtn" onclick="changePage(1)">Agla</button>
+    </div>
+</div>
+
+<script>
+    let currentPage = 1;
+    const limit = 10;
+    const total = 5000000;
+
+    // Movie data generate karne wala helper
+    function getMovieData(id) {
+        const genres = ["Action", "Comedy", "Thriller", "Sci-Fi", "Drama", "Horror"];
+        return {
+            id: id,
+            title: `The Grand Adventure: Part ${id}`,
+            genre: genres[id % genres.length],
+            rating: (Math.random() * 4 + 5).toFixed(1)
+        };
+    }
+
+    function renderMovies() {
+        const container = document.getElementById('movie-list');
+        container.innerHTML = '';
+        
+        const start = (currentPage - 1) * limit;
+        
+        for (let i = 1; i <= limit; i++) {
+            const currentId = start + i;
+            if (currentId > total) break;
+            
+            const movie = getMovieData(currentId);
+            container.innerHTML += `
+                <div class="movie-card">
+                    <div style="color: #e50914; font-weight: bold;">ID: #${movie.id}</div>
+                    <div style="font-size: 1.1em; margin: 5px 0;">${movie.title}</div>
+                    <div style="font-size: 0.8em; color: #aaa;">Genre: ${movie.genre} | ⭐ ${movie.rating}</div>
+                </div>
+            `;
+        }
+        
+        document.getElementById('currentPageText').innerText = currentPage;
+        document.getElementById('prevBtn').disabled = (currentPage === 1);
+        document.getElementById('nextBtn').disabled = (currentPage * limit >= total);
+    }
+
+    function changePage(step) {
+        currentPage += step;
+        renderMovies();
+        window.scrollTo(0,0);
+    }
+
+    function searchMovie() {
+        const id = parseInt(document.getElementById('searchInput').value);
+        if (id >= 1 && id <= total) {
+            // Logic: ID ke hisaab se page calculate karna
+            currentPage = Math.ceil(id / limit);
+            renderMovies();
+            
+            // Highlight search result (optional)
+            setTimeout(() => {
+                alert("Movie mil gayi! Page " + currentPage + " par ID #" + id + " dekhiye.");
+            }, 100);
+        } else {
+            alert("Kripya 1 se 5,000,000 ke beech valid ID daalein.");
+        }
+    }
+
+    // Initial Load
+    renderMovies();
+</script>
+
+</body>
+</html>
